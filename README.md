@@ -36,6 +36,32 @@ A local Retrieval-Augmented Generation (RAG) chatbot built with Python, Streamli
    ```
    Open http://localhost:8501 in your browser.
 
+## Run with Docker
+
+Docker runs the Streamlit app and ChromaDB in a Linux container while connecting to your local Ollama service on the host (`host.docker.internal:11434`).
+
+1. **Ensure Ollama is running on your host** (listening on port `11434`, with `nomic-embed-text` and your chat model pulled).
+   - Note: On Windows/macOS Docker Desktop, if Ollama only listens on `127.0.0.1`, set `OLLAMA_HOST=0.0.0.0` before starting Ollama so the container can reach `host.docker.internal:11434`.
+2. **Build and start the container**:
+   ```bash
+   docker compose up --build -d
+   ```
+   Open http://localhost:8501 in your browser. Vector data is persisted in `./chroma_db`.
+3. **Optional — run Ollama inside Docker too**:
+   ```bash
+   DOCKER_OLLAMA_BASE_URL=http://ollama:11434 docker compose --profile ollama up --build -d
+   docker exec -it youtube-rag-ollama ollama pull nomic-embed-text
+   docker exec -it youtube-rag-ollama ollama pull qwen3.5:4b
+   ```
+4. **Run tests inside the container**:
+   ```bash
+   docker compose run --rm app python -m pytest tests/ -v --tb=short
+   ```
+5. **Stop containers**:
+   ```bash
+   docker compose down
+   ```
+
 ## Configuration (`.env`)
 
 | Variable | Default | Description |
@@ -80,8 +106,11 @@ YouTube-Video-RAG-Chatbot/
 │   ├── test_rag.py              # Retriever, prompt, and LLM chain tests
 │   └── test_transcript.py       # URL validation and transcript fetching tests
 ├── Docs/                        # PRD, architecture, design, rules, and task docs
+├── .dockerignore
 ├── .env.example
 ├── .gitignore
+├── Dockerfile
+├── docker-compose.yml
 ├── requirements.txt
 └── README.md
 ```
