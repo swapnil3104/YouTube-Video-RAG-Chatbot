@@ -1,0 +1,8 @@
+# YouTube Video RAG Chatbot Dependencies
+streamlit
+chromadb
+numpy
+requests
+youtube-transcript-api
+python-dotenv
+pytest
